@@ -1,0 +1,49 @@
+# Учебная виртуальная машина — вариант 2
+
+Проект содержит ассемблер и интерпретатор учебной виртуальной машины
+(УВМ) по спецификации практической работы № 3, вариант 2.
+
+## Структура
+
+- `src/uvm/` — исходный код ассемблера, кодека и интерпретатора.
+- `tests/` — автоматические тесты.
+- `examples/` — программы на CSV-языке ассемблера.
+- `run.sh`, `run.bat` — примеры команд запуска.
+
+## Язык ассемблера
+
+Каждая строка CSV задаёт одну команду. Разделитель — запятая.
+Пробелы вокруг полей игнорируются. Пустые строки и строки,
+начинающиеся с `#`, пропускаются.
+
+Формат команд:
+
+- `LOAD,address,value` — записать константу в память.
+- `READ,base_address,offset,destination` — прочитать значение
+  по адресу `memory[memory[base_address] + offset]`.
+- `WRITE,source_address,pointer_address` — записать значение
+  `memory[source_address]` по адресу `memory[pointer_address]`.
+- `SHR,offset,pointer_address,second_address,result_pointer_address`
+  — выполнить логический сдвиг вправо и записать результат
+  по адресу `memory[result_pointer_address]`.
+
+Числа задаются в десятичной системе счисления.
+
+## Установка и запуск
+
+Требуется Python 3.10 или новее. Внешние зависимости не нужны.
+
+Сборка не требуется. Из корня репозитория:
+
+```bash
+python -m unittest discover -s tests -v
+PYTHONPATH=src python -m uvm.assembler examples/specification.csv program.bin --test
+PYTHONPATH=src python -m uvm.interpreter program.bin memory.xml 0 120
+```
+
+В Windows можно использовать `run.bat`; в Linux/macOS — `bash run.sh`.
+
+## Проверка
+
+Тесты проверяют поля и байты команд из методички, работу памяти,
+логический сдвиг и задачу с двумя векторами длиной 10.

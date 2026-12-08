@@ -45,7 +45,9 @@ class VirtualMachine:
             raise StopIteration
         opcode = self.read_memory(self.pc) & 0x3F
         if opcode not in OPCODE_NAMES:
-            raise ValueError(f"Неизвестный код операции {opcode} по адресу {self.pc}")
+            raise ValueError(
+                f"Неизвестный код операции {opcode} по адресу {self.pc}"
+            )
         name = OPCODE_NAMES[opcode]
         bit_count = sum(FORMATS[name])
         size = (bit_count + 7) // 8
@@ -77,7 +79,9 @@ class VirtualMachine:
             shift = self.read_memory(fields["D"])
             destination = self.read_memory(fields["E"])
             if first < 0 or shift < 0:
-                raise ValueError("Логический сдвиг требует неотрицательных значений")
+                raise ValueError(
+                    "Логический сдвиг требует неотрицательных значений"
+                )
             self.write_memory(destination, first >> shift)
             return
         raise ValueError(f"Неизвестная команда: {name}")

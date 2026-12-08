@@ -85,3 +85,7 @@ PYTHONPATH=src python -m uvm.interpreter case1.bin case1.xml 2000 2009
 
 Для остальных примеров замените `vector_case1.csv` на `vector_case2.csv`
 или `vector_case3.csv`, а имена выходных файлов — на `case2` и `case3`.
+
+
+Дополнительная программа `examples/memory_copy.csv` демонстрирует
+копирование массива из трех элементов между областями памяти.

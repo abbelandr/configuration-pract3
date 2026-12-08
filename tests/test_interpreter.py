@@ -28,6 +28,14 @@ class MemoryOperationTests(unittest.TestCase):
         self.assertEqual(machine.read_memory(301), 777)
         self.assertEqual(machine.read_memory(300), 777)
 
+    def test_copy_array_between_memory_regions(self):
+        examples = Path(__file__).parents[1] / "examples"
+        source = (examples / "memory_copy.csv").read_text(encoding="utf-8")
+        machine = VirtualMachine(assemble(parse_source(source)))
+        machine.run()
+        copied = [machine.read_memory(i) for i in range(300, 303)]
+        self.assertEqual(copied, [11, 22, 33])
+
     def test_logical_right_shift(self):
         source = "\n".join([
             "LOAD,419,500",

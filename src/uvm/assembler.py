@@ -33,14 +33,20 @@ def parse_source(source: str) -> list[Instruction]:
             continue
         name = row[0].strip().upper()
         if name not in COMMAND_FIELDS:
-            raise ValueError(f"Строка {line_number}: неизвестная команда {name}")
+            raise ValueError(
+                f"Строка {line_number}: неизвестная команда {name}"
+            )
         expected = len(COMMAND_FIELDS[name]) - 1
         if len(row) != expected + 1:
-            raise ValueError(f"Строка {line_number}: нужно аргументов: {expected}")
+            raise ValueError(
+                f"Строка {line_number}: нужно аргументов: {expected}"
+            )
         try:
             values = [int(value.strip(), 0) for value in row[1:]]
         except ValueError as error:
-            raise ValueError(f"Строка {line_number}: ожидаются целые числа") from error
+            raise ValueError(
+                f"Строка {line_number}: ожидаются целые числа"
+            ) from error
         fields = dict(zip(COMMAND_FIELDS[name], [OPCODES[name], *values]))
         instructions.append(Instruction(name, fields))
     return instructions
@@ -49,7 +55,9 @@ def parse_source(source: str) -> list[Instruction]:
 def print_ir(instructions: list[Instruction]) -> None:
     """Напечатать промежуточное представление в виде полей."""
     for item in instructions:
-        fields = ", ".join(f"{key}={value}" for key, value in item.fields.items())
+        fields = ", ".join(
+            f"{key}={value}" for key, value in item.fields.items()
+        )
         print(f"{item.name}: {fields}")
 
 
@@ -65,7 +73,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Ассемблер УВМ, вариант 2")
     parser.add_argument("source", type=Path, help="CSV-файл программы")
     parser.add_argument("output", type=Path, help="Выходной бинарный файл")
-    parser.add_argument("--test", action="store_true", help="Показать поля и байты")
+    parser.add_argument(
+        "--test", action="store_true", help="Показать поля и байты"
+    )
     args = parser.parse_args()
     instructions = parse_source(args.source.read_text(encoding="utf-8"))
     machine_code = assemble(instructions)

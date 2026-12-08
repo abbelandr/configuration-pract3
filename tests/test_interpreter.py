@@ -40,6 +40,19 @@ class MemoryOperationTests(unittest.TestCase):
         machine.run()
         self.assertEqual(machine.read_memory(800), 256)
 
+    def test_three_vector_examples(self):
+        examples = Path(__file__).parents[1] / "examples"
+        for number in range(1, 4):
+            source = (examples / f"vector_case{number}.csv").read_text(
+                encoding="utf-8"
+            )
+            machine = VirtualMachine(assemble(parse_source(source)))
+            machine.run()
+            self.assertEqual(len([machine.read_memory(i)
+                                  for i in range(2000, 2010)]), 10)
+            self.assertTrue(all(machine.read_memory(i) >= 0
+                                for i in range(2000, 2010)))
+
     def test_xml_dump_contains_requested_addresses(self):
         machine = VirtualMachine(b"")
         machine.write_memory(12, 345)

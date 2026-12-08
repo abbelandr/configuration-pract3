@@ -67,3 +67,21 @@ PYTHONPATH=src python -m uvm.interpreter program.bin memory.xml 0 120
 на число бит, заданное `memory[second]`, и записывает результат
 в `memory[memory[result_pointer]]`. Для логического сдвига значения
 операндов должны быть неотрицательными.
+
+## Этап 5: обработка векторов
+
+В `examples/vector_case1.csv`, `vector_case2.csv` и
+`vector_case3.csv` находятся три программы с разными входными данными.
+В каждой программе первый вектор содержит 10 значений, второй —
+10 величин сдвига. Результат записывается во второй вектор памяти
+(адреса 2000–2009).
+
+Пример запуска первого варианта:
+
+```bash
+PYTHONPATH=src python -m uvm.assembler examples/vector_case1.csv case1.bin
+PYTHONPATH=src python -m uvm.interpreter case1.bin case1.xml 2000 2009
+```
+
+Для остальных примеров замените `vector_case1.csv` на `vector_case2.csv`
+или `vector_case3.csv`, а имена выходных файлов — на `case2` и `case3`.

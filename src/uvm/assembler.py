@@ -1,4 +1,4 @@
-"""Разбор CSV-программы в промежуточное представление УВМ."""
+"""Разбор CSV-программы и создание машинного кода УВМ."""
 
 import argparse
 import csv
@@ -20,6 +20,7 @@ COMMAND_FIELDS = {
     "WRITE": ("A", "B", "C"),
     "SHR": ("A", "B", "C", "D", "E"),
 }
+OPCODES = {"LOAD": 45, "READ": 54, "WRITE": 21, "SHR": 25}
 
 
 def parse_source(source: str) -> list[Instruction]:
@@ -33,45 +34,46 @@ def parse_source(source: str) -> list[Instruction]:
         name = row[0].strip().upper()
         if name not in COMMAND_FIELDS:
             raise ValueError(f"Строка {line_number}: неизвестная команда {name}")
-        expected = len(COMMAND_FIELDS[name])
-        if len(row) != expected:
-            raise ValueError(
-                f"Строка {line_number}: для {name} нужно {expected - 1} аргумента"
-            )
+        expected = len(COMMAND_FIELDS[name]) - 1
+        if len(row) != expected + 1:
+            raise ValueError(f"Строка {line_number}: нужно аргументов: {expected}")
         try:
             values = [int(value.strip(), 0) for value in row[1:]]
         except ValueError as error:
             raise ValueError(f"Строка {line_number}: ожидаются целые числа") from error
-        fields = dict(zip(COMMAND_FIELDS[name], [opcode(name), *values]))
+        fields = dict(zip(COMMAND_FIELDS[name], [OPCODES[name], *values]))
         instructions.append(Instruction(name, fields))
     return instructions
-
-
-def opcode(name: str) -> int:
-    """Вернуть числовой код команды."""
-    return {"LOAD": 45, "READ": 54, "WRITE": 21, "SHR": 25}[name]
 
 
 def print_ir(instructions: list[Instruction]) -> None:
     """Напечатать промежуточное представление в виде полей."""
     for item in instructions:
-        print(f"{item.name}: " + ", ".join(
-            f"{key}={value}" for key, value in item.fields.items()
-        ))
+        fields = ", ".join(f"{key}={value}" for key, value in item.fields.items())
+        print(f"{item.name}: {fields}")
+
+
+def assemble(instructions: list[Instruction]) -> bytes:
+    """Собрать последовательность машинных команд."""
+    from .codec import encode_instruction
+
+    return b"".join(encode_instruction(item) for item in instructions)
 
 
 def main() -> None:
-    """Запустить CLI ассемблера первого этапа."""
+    """Запустить CLI ассемблера."""
     parser = argparse.ArgumentParser(description="Ассемблер УВМ, вариант 2")
     parser.add_argument("source", type=Path, help="CSV-файл программы")
     parser.add_argument("output", type=Path, help="Выходной бинарный файл")
-    parser.add_argument("--test", action="store_true", help="Показать поля команд")
+    parser.add_argument("--test", action="store_true", help="Показать поля и байты")
     args = parser.parse_args()
     instructions = parse_source(args.source.read_text(encoding="utf-8"))
+    machine_code = assemble(instructions)
+    args.output.write_bytes(machine_code)
     if args.test:
         print_ir(instructions)
-    else:
-        print(f"Разобрано команд: {len(instructions)}")
+        print("Байты:", ", ".join(f"0x{byte:02X}" for byte in machine_code))
+    print(f"Размер бинарного файла: {len(machine_code)} байт")
 
 
 if __name__ == "__main__":

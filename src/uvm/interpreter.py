@@ -71,7 +71,16 @@ class VirtualMachine:
             destination = self.read_memory(fields["C"])
             self.write_memory(destination, value)
             return
-        raise NotImplementedError(f"Команда {name} появится на следующем этапе")
+        if name == "SHR":
+            base = self.read_memory(fields["C"])
+            first = self.read_memory(base + fields["B"])
+            shift = self.read_memory(fields["D"])
+            destination = self.read_memory(fields["E"])
+            if first < 0 or shift < 0:
+                raise ValueError("Логический сдвиг требует неотрицательных значений")
+            self.write_memory(destination, first >> shift)
+            return
+        raise ValueError(f"Неизвестная команда: {name}")
 
     def run(self) -> list[int]:
         """Последовательно выполнить все команды программы."""

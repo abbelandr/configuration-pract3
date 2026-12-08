@@ -28,6 +28,18 @@ class MemoryOperationTests(unittest.TestCase):
         self.assertEqual(machine.read_memory(301), 777)
         self.assertEqual(machine.read_memory(300), 777)
 
+    def test_logical_right_shift(self):
+        source = "\n".join([
+            "LOAD,419,500",
+            "LOAD,1523,1024",
+            "LOAD,721,2",
+            "LOAD,375,800",
+            "SHR,1023,419,721,375",
+        ])
+        machine = VirtualMachine(assemble(parse_source(source)))
+        machine.run()
+        self.assertEqual(machine.read_memory(800), 256)
+
     def test_xml_dump_contains_requested_addresses(self):
         machine = VirtualMachine(b"")
         machine.write_memory(12, 345)

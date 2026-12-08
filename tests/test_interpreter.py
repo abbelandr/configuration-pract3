@@ -42,16 +42,23 @@ class MemoryOperationTests(unittest.TestCase):
 
     def test_three_vector_examples(self):
         examples = Path(__file__).parents[1] / "examples"
-        for number in range(1, 4):
+        vectors = [
+            ([1024, 2048, 4096, 8192, 1000, 777, 512, 256, 128, 64],
+             [1, 2, 3, 4, 1, 3, 2, 1, 4, 2]),
+            ([999, 3000, 7777, 12345, 8191, 4095, 2047, 1023, 511, 255],
+             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
+            ([16383, 15000, 12000, 9000, 6000, 3000, 1500, 750, 375, 187],
+             [13, 10, 8, 6, 4, 2, 1, 3, 5, 7]),
+        ]
+        for number, (first, second) in enumerate(vectors, 1):
             source = (examples / f"vector_case{number}.csv").read_text(
                 encoding="utf-8"
             )
             machine = VirtualMachine(assemble(parse_source(source)))
             machine.run()
-            self.assertEqual(len([machine.read_memory(i)
-                                  for i in range(2000, 2010)]), 10)
-            self.assertTrue(all(machine.read_memory(i) >= 0
-                                for i in range(2000, 2010)))
+            expected = [left >> shift for left, shift in zip(first, second)]
+            actual = [machine.read_memory(i) for i in range(2000, 2010)]
+            self.assertEqual(actual, expected)
 
     def test_xml_dump_contains_requested_addresses(self):
         machine = VirtualMachine(b"")

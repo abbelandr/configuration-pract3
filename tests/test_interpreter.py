@@ -3,7 +3,7 @@
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as et
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
@@ -74,7 +74,7 @@ class MemoryOperationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "memory.xml"
             machine.save_xml(target, 10, 12)
-            root = ET.parse(target).getroot()
+            root = et.parse(target).getroot()
         cells = root.findall("cell")
         self.assertEqual(len(cells), 3)
         self.assertEqual(cells[-1].text, "345")

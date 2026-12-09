@@ -1,7 +1,7 @@
 """Интерпретатор УВМ с общей памятью команд и данных."""
 
 import argparse
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as et
 from pathlib import Path
 
 from .codec import FORMATS, FIELD_NAMES, unpack_fields
@@ -97,12 +97,12 @@ class VirtualMachine:
         """Сохранить указанный включительный диапазон памяти в XML."""
         if start < 0 or end < start or end > MAX_ADDRESS:
             raise ValueError("Некорректный диапазон дампа памяти")
-        root = ET.Element("memory", start=str(start), end=str(end))
+        root = et.Element("memory", start=str(start), end=str(end))
         for address in range(start, end + 1):
-            cell = ET.SubElement(root, "cell", address=str(address))
+            cell = et.SubElement(root, "cell", address=str(address))
             cell.text = str(self.read_memory(address))
-        ET.indent(root, space="  ")
-        ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+        et.indent(root, space="  ")
+        et.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def main() -> None:
